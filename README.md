@@ -48,7 +48,7 @@ Before running the app, make sure you have:
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/LatronStoreBackend.git
+git clone https://github.com/Latronboy/LatronStoreBackend.git
 cd LatronStoreBackend
 ```
 
