@@ -77,14 +77,9 @@ public class AuthService {
         user.setEmail(signUpRequest.getEmail());
         user.setPassword(encoder.encode(signUpRequest.getPassword()));
 
-        String strRole = signUpRequest.getRole();
-        User.Role role = User.Role.USER;
-
-        if (strRole != null && strRole.equalsIgnoreCase("admin")) {
-            role = User.Role.ADMIN;
-        }
-
-        user.setRole(role);
+        // Public registration must never grant privileged access. Create or promote
+        // administrators through a trusted operational process instead.
+        user.setRole(User.Role.USER);
         userRepository.save(user);
 
         return ResponseEntity.ok(new MessageResponse("User registered successfully!"));

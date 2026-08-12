@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@CrossOrigin(origins = "*", maxAge = 3600)
 @RestController
 @RequestMapping("/api/orders")
 public class OrderController {
@@ -28,11 +27,9 @@ public class OrderController {
         return userDetails.getId();
     }
 
-    @GetMapping("/user/{id}")
-    public ResponseEntity<List<Order>> getUserOrders(@PathVariable Long id) {
-        // Can add logic to ensure users only check their own orders here, or return based on token
-        // In reality, it should just be /api/orders. But let's support the requested endpoint
-        return ResponseEntity.ok(orderService.getUserOrders(id));
+    @GetMapping
+    public ResponseEntity<List<Order>> getUserOrders() {
+        return ResponseEntity.ok(orderService.getUserOrders(getUserId()));
     }
 
     @PostMapping

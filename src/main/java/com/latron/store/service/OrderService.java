@@ -5,6 +5,7 @@ import com.latron.store.model.Order;
 import com.latron.store.model.OrderItem;
 import com.latron.store.model.User;
 import com.latron.store.model.Payment;
+import com.latron.store.model.Product;
 import com.latron.store.repository.OrderRepository;
 import com.latron.store.repository.PaymentRepository;
 import com.latron.store.repository.UserRepository;
@@ -56,26 +57,30 @@ public class OrderService {
         BigDecimal totalAmount = BigDecimal.ZERO;
 
         for (CartItem cartItem : cartItems) {
+            Product product = productRepository.findByIdForUpdate(cartItem.getProduct().getId())
+                    .orElseThrow(() -> new IllegalArgumentException("Product not found"));
+            if (product.getStockQuantity() < cartItem.getQuantity()) {
+                throw new IllegalArgumentException("Not enough stock available for " + product.getName());
+            }
+
             OrderItem orderItem = new OrderItem();
             orderItem.setOrder(order);
-            orderItem.setProduct(cartItem.getProduct());
+            orderItem.setProduct(product);
             orderItem.setQuantity(cartItem.getQuantity());
-            orderItem.setPrice(cartItem.getProduct().getPrice());
+            orderItem.setPrice(product.getPrice());
             order.getItems().add(orderItem);
 
             totalAmount = totalAmount.add(orderItem.getPrice().multiply(BigDecimal.valueOf(orderItem.getQuantity())));
 
             // Update product stock
-            cartItem.getProduct().setStockQuantity(cartItem.getProduct().getStockQuantity() - cartItem.getQuantity());
-            productRepository.save(cartItem.getProduct());
+            product.setStockQuantity(product.getStockQuantity() - cartItem.getQuantity());
         }
 
         order.setTotalAmount(totalAmount);
         
-        // Simulate Payment
-        simulatePayment(order, paymentMethod);
-
         Order savedOrder = orderRepository.save(order);
+        // The order must exist before a payment can safely reference it.
+        simulatePayment(savedOrder, paymentMethod);
         cartService.clearCart(userId);
 
         return savedOrder;

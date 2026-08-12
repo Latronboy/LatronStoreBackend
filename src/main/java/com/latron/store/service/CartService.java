@@ -34,16 +34,18 @@ public class CartService {
         User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
         Product product = productRepository.findById(productId).orElseThrow(() -> new RuntimeException("Product not found"));
 
-        if (product.getStockQuantity() < quantity) {
-            throw new RuntimeException("Not enough stock available");
-        }
-
         Optional<CartItem> existingItem = cartItemRepository.findByUserIdAndProductId(userId, productId);
         if (existingItem.isPresent()) {
             CartItem cartItem = existingItem.get();
+            if (product.getStockQuantity() < cartItem.getQuantity() + quantity) {
+                throw new IllegalArgumentException("Not enough stock available");
+            }
             cartItem.setQuantity(cartItem.getQuantity() + quantity);
             return cartItemRepository.save(cartItem);
         } else {
+            if (product.getStockQuantity() < quantity) {
+                throw new IllegalArgumentException("Not enough stock available");
+            }
             CartItem cartItem = new CartItem();
             cartItem.setUser(user);
             cartItem.setProduct(product);
@@ -65,7 +67,7 @@ public class CartService {
                 .orElseThrow(() -> new RuntimeException("Item not found in cart"));
         
         if (cartItem.getProduct().getStockQuantity() < quantity) {
-            throw new RuntimeException("Not enough stock available");
+            throw new IllegalArgumentException("Not enough stock available");
         }
         
         cartItem.setQuantity(quantity);
